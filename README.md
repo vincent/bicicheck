@@ -43,4 +43,4 @@ cd web && npm ci && npm run build   # the Go binary embeds web/dist
 go test ./...  &&  (cd web && npm test)
 HMAC_SECRET=$(openssl rand -hex 32) DB_PATH=./dev.db go run ./cmd/server
 ```
-Frontend with hot reload: `cd web && npm run dev` (proxies `/api` to :8080).
+Or run both in watch mode with `make dev` (air for Go, vite for the frontend, which proxies `/api` to :8080). Override defaults like `make dev DB_PATH=./x.db`.

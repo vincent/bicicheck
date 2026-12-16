@@ -4,6 +4,8 @@
   import { addPending } from '../lib/storage.js'
   import { t, tn } from '../lib/i18n.svelte.js'
   import Reminder from '../components/Reminder.svelte'
+  import Face from '../components/Face.svelte'
+  import { moodFor, FACE_OF_MOOD } from '../lib/mood.js'
 
   let { id } = $props()
 
@@ -43,40 +45,48 @@
   }
 
   const st = $derived(data?.status)
-  const stars = $derived(st?.avg_score == null ? 0 : Math.round(st.avg_score))
-  const tone = $derived(st?.avg_score == null ? 'none' : st.avg_score >= 4 ? 'good' : st.avg_score >= 2.5 ? 'mid' : 'bad')
+  const tone = $derived(moodFor(st?.avg_score))
+  const face = $derived(FACE_OF_MOOD[tone])
+  const verdictKey = $derived({ good: 'verdict.good', mid: 'verdict.mid', bad: 'verdict.bad', none: 'verdict.none' }[tone])
 </script>
 
 {#if errorKey}
   <p class="error" role="alert">{t(errorKey)}</p>
-  <a href="/" data-link>{t('bike.back')}</a>
 {:else if !data}
   <p class="muted" aria-live="polite">{t('bike.loading')}</p>
 {:else}
-  <h1>{t('bike.title', { name: data.bike.name ?? '#' + data.bike.id })}</h1>
-  {#if data.bike.name}<p class="muted">#{data.bike.id}</p>{/if}
-
-  <section class="card {tone}" aria-label={t('bike.status')}>
-    {#if st.count === 0}
-      <p>{t('bike.noreports')}</p>
-    {:else}
-      <p class="score" aria-label={t('bike.avg', { avg: st.avg_score.toFixed(1) })}>
-        <span aria-hidden="true">{'★'.repeat(stars)}{'☆'.repeat(5 - stars)}</span>
-        <strong>{st.avg_score.toFixed(1)}</strong>/5
-      </p>
-      <p class="muted">
+  <section class="verdict {tone}" aria-label={t('bike.status')}>
+    <p class="kicker">
+      {t('bike.title', { name: data.bike.name ? `${data.bike.name} (#${data.bike.id})` : '#' + data.bike.id })}
+    </p>
+    <h1>{t(verdictKey)}</h1>
+    {#if st.count > 0}
+      <span class="face"><Face {face} size={44} /><span class="sr">{t('face.' + face)}</span></span>
+      <p class="meta">
         {tn('bike.reports', st.count)} · {t('bike.last', { when: ago(st.last_at) })}
       </p>
     {/if}
   </section>
 
+  {#if st.recent_comments.length}
+    <h2>{t('bike.comments')}</h2>
+    <ul class="comments">
+      {#each st.recent_comments as c}<li>{c}</li>{/each}
+    </ul>
+  {:else if st.count === 0}
+    <p class="muted" style="margin-top: 1rem">{t('bike.noreports')}</p>
+  {/if}
+
   {#if !data.bike.name}
     <form class="name" onsubmit={saveName}>
-      <label for="bike-name"><strong>{t('name.title')}</strong></label>
-      <p class="muted">{t('name.hint')}</p>
+      <div class="split">
+        <label class="field" for="bike-name">{t('name.title')}</label>
+        <span class="hint">{t('report.optional')}</span>
+      </div>
+      <p class="hint">{t('name.hint')}</p>
       <div class="row">
-        <input id="bike-name" bind:value={nameInput} maxlength="30" autocomplete="off" placeholder={t('name.placeholder')} />
-        <button type="submit" disabled={nameBusy || nameInput.trim().length < 2}>
+        <input class="dashed" id="bike-name" bind:value={nameInput} maxlength="30" autocomplete="off" placeholder={t('name.placeholder')} />
+        <button type="submit" class="dark" disabled={nameBusy || nameInput.trim().length < 2}>
           {nameBusy ? t('name.saving') : t('name.save')}
         </button>
       </div>
@@ -86,12 +96,10 @@
 
   <Reminder token={data.scan_token} />
 
-  {#if st.recent_comments.length}
-    <h2>{t('bike.comments')}</h2>
-    <ul class="comments">
-      {#each st.recent_comments as c}<li>{c}</li>{/each}
-    </ul>
-  {/if}
-
-  <a href="/" data-link class="button">{t('bike.another')}</a>
+  <div class="row" style="margin-top: 1.75rem">
+    <a href="/report/{data.bike.id}" data-link class="button dark big">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>
+      {t('bike.report')}
+    </a>
+  </div>
 {/if}

@@ -2,6 +2,8 @@
   import { listHistory } from '../lib/storage.js'
   import { ago } from '../lib/format.js'
   import { t } from '../lib/i18n.svelte.js'
+  import Face from '../components/Face.svelte'
+  import { moodFor, FACE_OF_MOOD } from '../lib/mood.js'
 
   const items = listHistory().toReversed()
 </script>
@@ -15,10 +17,10 @@
   <ul class="history">
     {#each items as r}
       <li>
-        <a href="/b/{r.bike_id}" data-link>#{r.bike_id}</a>
-        <span aria-label={t('report.score', { n: r.score })}>{'★'.repeat(r.score)}{'☆'.repeat(5 - r.score)}</span>
+        <a href="/b/{r.bike_id}" data-link><strong>#{r.bike_id}</strong></a>
+        <span class="face-word"><Face face={FACE_OF_MOOD[moodFor(r.score)]} size={20} />{t('face.' + FACE_OF_MOOD[moodFor(r.score)])}</span>
         <span class="muted">{ago(r.at / 1000)}</span>
-        {#if r.comment}<div>{r.comment}</div>{/if}
+        {#if r.comment}<div class="note">{r.comment}</div>{/if}
       </li>
     {/each}
   </ul>

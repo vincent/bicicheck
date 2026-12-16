@@ -27,7 +27,7 @@
   }
 </script>
 
-<section class="card reminder" aria-live="polite">
+<section class="reminder" aria-live="polite">
   {#if phase === 'set'}
     <p>{t('reminder.set')}</p>
   {:else if kind === 'prompt' || (kind === 'granted' && phase === 'failed')}

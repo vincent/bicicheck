@@ -8,6 +8,12 @@
   // Keep the message key, not the text, so it follows a language switch.
   let errorKey = $state('')
 
+  // Highlight the closing word of the title in brand red.
+  const title = $derived.by(() => {
+    const full = t('home.title'), hl = t('home.hl')
+    return full.endsWith(hl) ? [full.slice(0, -hl.length), hl] : [full, '']
+  })
+
   function onScan(text) {
     const id = parseQr(text)
     if (!id) {
@@ -29,7 +35,7 @@
   }
 </script>
 
-<h1>{t('home.title')}</h1>
+<h1>{title[0]}<em>{title[1]}</em></h1>
 <p class="muted">{t('home.intro')}</p>
 
 <Scanner {onScan} />
@@ -37,9 +43,12 @@
 {#if errorKey}<p class="error" role="alert">{t(errorKey)}</p>{/if}
 
 <form onsubmit={submit}>
-  <label for="num">{t('home.manual')}</label>
+  <label class="field" for="num">{t('home.manual')}</label>
+  <p class="hint">{t('home.manualHint')}</p>
   <div class="row">
-    <input id="num" bind:value={manual} inputmode="text" autocomplete="off" maxlength="32" />
-    <button type="submit">{t('home.check')}</button>
+    <input id="num" bind:value={manual} inputmode="text" autocomplete="off" maxlength="32" placeholder={t('home.placeholder')} />
+    <button type="submit" class="dark icon-btn" aria-label={t('home.check')}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </button>
   </div>
 </form>

@@ -2,6 +2,8 @@
   import { submitReport } from '../lib/reports.js'
   import { findPending } from '../lib/storage.js'
   import { t } from '../lib/i18n.svelte.js'
+  import Face from '../components/Face.svelte'
+  import { FACE_SCORE } from '../lib/mood.js'
 
   let { id, token } = $props()
 
@@ -24,27 +26,24 @@
 
 {#if done}
   <h1>{t('report.thanks')}</h1>
-  <a href="/" data-link class="button">{t('report.another')}</a>
+  <a href="/" data-link class="button big" style="margin-top: 1rem">{t('report.another')}</a>
 {:else}
-  <h1>{t('report.title', { id })}</h1>
-  <form onsubmit={submit}>
-    <fieldset>
-      <legend>{t('report.condition')}</legend>
-      <div class="stars">
-        {#each [1, 2, 3, 4, 5] as n}
-          <label class:on={n <= score}>
-            <input type="radio" name="score" value={n} bind:group={score} />
-            <span aria-hidden="true">{n <= score ? '★' : '☆'}</span>
-            <span class="sr">{t('report.score', { n })}</span>
-          </label>
-        {/each}
-      </div>
-      <p class="muted">{t('report.scale')}</p>
+  <h1>{t('report.title')}</h1>
+  <form onsubmit={submit} style="margin-top: 0">
+    <fieldset class="picker">
+      <legend class="sr">{t('report.title')}</legend>
+      {#each Object.entries(FACE_SCORE) as [face, n]}
+        <label class={face}>
+          <input type="radio" name="score" value={n} bind:group={score} />
+          <Face {face} size={34} />
+          {t('face.' + face)}
+        </label>
+      {/each}
     </fieldset>
 
-    <label for="c">{t('report.comment')}</label>
-    <textarea id="c" bind:value={comment} maxlength="500" rows="3"></textarea>
+    <label class="field" for="c" style="display: block; margin-top: 1.75rem">{t('report.comment')}</label>
+    <textarea id="c" bind:value={comment} maxlength="500" rows="3" style="margin: .6rem 0 1.5rem"></textarea>
 
-    <button type="submit" disabled={!score}>{t('report.send')}</button>
+    <button type="submit" class="big" disabled={!score}>{t('report.send')}</button>
   </form>
 {/if}

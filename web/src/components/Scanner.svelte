@@ -45,8 +45,14 @@
   <!-- svelte-ignore a11y_media_has_caption -->
   <video bind:this={video} playsinline muted class:hidden={state !== 'running'}></video>
   {#if state === 'idle' || state === 'starting'}
-    <button type="button" onclick={start} disabled={state === 'starting'}>
-      {state === 'starting' ? t('home.starting') : t('home.scan')}
+    <button type="button" class="scan" onclick={start} disabled={state === 'starting'}>
+      <span class="tile" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M8 12h8" /></svg>
+      </span>
+      <span>
+        <span class="title">{state === 'starting' ? t('home.starting') : t('home.scan')}</span>
+        <span class="sub">{t('home.scanHint')}</span>
+      </span>
     </button>
   {:else if state === 'denied'}
     <p class="error" role="alert">{t('home.denied')}</p>

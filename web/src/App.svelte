@@ -3,6 +3,7 @@
   import Bike from './routes/Bike.svelte'
   import Report from './routes/Report.svelte'
   import History from './routes/History.svelte'
+  import Logo from './components/Logo.svelte'
   import DueBanner from './components/DueBanner.svelte'
   import { route, navigate } from './lib/router.svelte.js'
   import { i18n, LANGS, setLang, t } from './lib/i18n.svelte.js'
@@ -24,12 +25,24 @@
 <svelte:window onclick={onClick} />
 
 <header>
-  <a href="/" data-link class="brand">🚲 {t('app.name')}</a>
+  {#if bikeId || reportId}
+    <a href={bikeId ? '/' : `/b/${reportId}`} data-link class="back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      {bikeId ? t('bike.another') : t('bike.title', { name: '#' + reportId })}
+    </a>
+  {:else}
+    <a href="/" data-link class="brand">
+      <Logo />
+      {t('app.name')}
+    </a>
+  {/if}
   <nav>
-    <a href="/history" data-link class="nav">{t('nav.history')}</a>
-    <select aria-label={t('lang.label')} value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value)}>
-      {#each Object.entries(LANGS) as [code, label]}<option value={code}>{label}</option>{/each}
-    </select>
+    {#if !bikeId && !reportId}<a href="/history" data-link class="nav">{t('nav.history')}</a>{/if}
+    <span class="lang">
+      <select aria-label={t('lang.label')} value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value)}>
+        {#each Object.entries(LANGS) as [code, label]}<option value={code} aria-label={label}>{code.toUpperCase()}</option>{/each}
+      </select>
+    </span>
   </nav>
 </header>
 
