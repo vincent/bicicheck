@@ -8,9 +8,13 @@
   // Keep the message key, not the text, so it follows a language switch.
   let errorKey = $state('')
 
-  // Highlight the closing word of the title in brand red.
+  // One random tagline per page load; the index is shared across languages.
+  const TAGLINES = 8
+  const pick = 1 + Math.floor(Math.random() * TAGLINES)
+
+  // Highlight the closing words of the title in brand red.
   const title = $derived.by(() => {
-    const full = t('home.title'), hl = t('home.hl')
+    const full = t(`home.title.${pick}`), hl = t(`home.hl.${pick}`)
     return full.endsWith(hl) ? [full.slice(0, -hl.length), hl] : [full, '']
   })
 

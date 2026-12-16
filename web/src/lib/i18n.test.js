@@ -20,6 +20,14 @@ describe('locales', () => {
   }
 })
 
+describe('home taglines', () => {
+  for (const [name, d] of Object.entries({ en, es, ca })) {
+    it(`${name} highlight ends each tagline`, () => {
+      for (let i = 1; d[`home.title.${i}`]; i++) expect(d[`home.title.${i}`].endsWith(d[`home.hl.${i}`])).toBe(true)
+    })
+  }
+})
+
 describe('i18n', () => {
   it('detects the language', () => {
     expect(detectLang('ca', ['en-US'])).toBe('ca')

@@ -47,7 +47,10 @@
   const st = $derived(data?.status)
   const tone = $derived(moodFor(st?.avg_score))
   const face = $derived(FACE_OF_MOOD[tone])
-  const verdictKey = $derived({ good: 'verdict.good', mid: 'verdict.mid', bad: 'verdict.bad', none: 'verdict.none' }[tone])
+  // One random "good" verdict per page load; the index is shared across languages.
+  const GOOD_VERDICTS = 6
+  const goodPick = 1 + Math.floor(Math.random() * GOOD_VERDICTS)
+  const verdictKey = $derived({ good: `verdict.good.${goodPick}`, mid: 'verdict.mid', bad: 'verdict.bad', none: 'verdict.none' }[tone])
 </script>
 
 {#if errorKey}
