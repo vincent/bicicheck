@@ -9,6 +9,13 @@
 
   let { id } = $props()
 
+  // Android only: tapping the verdict launches the bike-share app, or opens its Play Store page if missing.
+  const APP_PACKAGE = 'cat.bcn.smoubcn'
+  const IS_ANDROID = /android/i.test(navigator.userAgent)
+  const OPEN_APP_INTENT =
+    `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${APP_PACKAGE};` +
+    `S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=' + APP_PACKAGE)};end`
+
   let data = $state(null)
   let errorKey = $state('')
 
@@ -62,7 +69,13 @@
     <p class="kicker">
       {t('bike.title', { name: data.bike.name ? `${data.bike.name} (#${data.bike.id})` : '#' + data.bike.id })}
     </p>
-    <h1>{t(verdictKey)}</h1>
+    <h1>
+      {#if IS_ANDROID}
+        <a class="open-app" href={OPEN_APP_INTENT}>{t(verdictKey)}</a>
+      {:else}
+        {t(verdictKey)}
+      {/if}
+    </h1>
     {#if st.count > 0}
       <span class="face"><Face {face} size={44} /><span class="sr">{t('face.' + face)}</span></span>
       <p class="meta">
