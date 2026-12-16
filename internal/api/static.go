@@ -2,10 +2,16 @@ package api
 
 import (
 	"io/fs"
+	"mime"
 	"net/http"
 	"path"
 	"strings"
 )
+
+func init() {
+	// distroless has no mime table; browsers want this type for the manifest.
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
+}
 
 // SPAHandler serves files from fsys and falls back to index.html for
 // client-side routes (e.g. /b/1234). Unknown /api paths stay 404.

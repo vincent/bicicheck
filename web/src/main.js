@@ -7,4 +7,7 @@ import { flushOutbox } from './lib/reports.js'
 flushOutbox()
 addEventListener('online', () => flushOutbox())
 
+// Register early so the app is installable, not only after push opt-in.
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
+
 export default mount(App, { target: document.getElementById('app') })

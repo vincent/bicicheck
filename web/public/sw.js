@@ -13,6 +13,9 @@ function safeUrl(u) {
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
 
+// Pass-through fetch handler: no caching, but keeps the app installable.
+self.addEventListener('fetch', () => {})
+
 self.addEventListener('push', (event) => {
   let data = {}
   try {
