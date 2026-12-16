@@ -1,0 +1,27 @@
+services:
+  bicing-status:
+    build: .
+    restart: unless-stopped
+    ports: ["8080:8080"]
+    environment:
+      # Required. Generate with: openssl rand -hex 32
+      HMAC_SECRET: change-me-to-at-least-32-random-characters
+      # Public https URL of the app. Push services use it to identify the sender.
+      PUBLIC_URL: https://bicing.example.com
+      # Enables /admin (user "admin"). Leave unset to disable the admin page.
+      # ADMIN_PASSWORD: ""
+      # Behind a reverse proxy, name the header carrying the real client IP so
+      # rate limiting works per user. ONLY set it if the proxy overwrites it.
+      # TRUST_PROXY_HEADER: X-Forwarded-For
+      # Extra forbidden words for bike names, comma separated.
+      # NAME_BLOCKLIST: ""
+      # VAPID keys are generated on first start and stored in /data.
+      # Changing them invalidates every existing notification subscription.
+      # VAPID_PUBLIC_KEY: ""
+      # VAPID_PRIVATE_KEY: ""
+      # Wait between a scan and when a report is accepted (default 10m). Handy for testing.
+      # REPORT_DELAY: 1m
+    volumes:
+      - bicing-data:/data
+volumes:
+  bicing-data:
