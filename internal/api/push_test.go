@@ -30,20 +30,20 @@ func jobs(t *testing.T, e *env) (n int, due int64) {
 	return
 }
 
-func TestSubscribeSchedulesReminderTenMinutesAfterScan(t *testing.T) {
+func TestSubscribeSchedulesReminderTenMinutesAfterUnlock(t *testing.T) {
 	e := setup(t)
 	e.api.VAPIDPublicKey = "pub"
-	scanAt := e.now
 	tok := scanTok(t, e, "5", dev)
-	e.now = e.now.Add(3 * time.Minute) // user accepts notifications a bit later
+	e.now = e.now.Add(3 * time.Minute) // rider taps "I unlocked it" a bit after scanning
 
 	res, m := subscribe(t, e, tok, dev, goodSub)
 	if res.StatusCode != 200 {
 		t.Fatalf("status %d %v", res.StatusCode, m)
 	}
+	want := e.now.Add(10 * time.Minute).Unix()
 	n, due := jobs(t, e)
-	if n != 1 || due != scanAt.Add(10*time.Minute).Unix() {
-		t.Errorf("jobs=%d due=%d want %d", n, due, scanAt.Add(10*time.Minute).Unix())
+	if n != 1 || due != want {
+		t.Errorf("jobs=%d due=%d want %d", n, due, want)
 	}
 	subscribe(t, e, tok, dev, goodSub) // same scan again
 	if n, _ := jobs(t, e); n != 1 {
@@ -51,14 +51,16 @@ func TestSubscribeSchedulesReminderTenMinutesAfterScan(t *testing.T) {
 	}
 }
 
-func TestSubscribeLateIsDueImmediately(t *testing.T) {
+func TestSubscribeRefusedWhenTokenWouldExpireFirst(t *testing.T) {
 	e := setup(t)
 	e.api.VAPIDPublicKey = "pub"
 	tok := scanTok(t, e, "5", dev)
-	e.now = e.now.Add(25 * time.Minute)
-	subscribe(t, e, tok, dev, goodSub)
-	if _, due := jobs(t, e); due != e.now.Unix() {
-		t.Errorf("due = %d, want now", due)
+	e.now = e.now.Add(DefaultReportMaxAge - 5*time.Minute) // token alive, but not for another 10 min
+	if res, _ := subscribe(t, e, tok, dev, goodSub); res.StatusCode != http.StatusGone {
+		t.Errorf("got %d, want 410", res.StatusCode)
+	}
+	if n, _ := jobs(t, e); n != 0 {
+		t.Errorf("%d jobs created", n)
 	}
 }
 

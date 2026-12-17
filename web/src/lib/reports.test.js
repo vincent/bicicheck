@@ -7,7 +7,7 @@ globalThis.localStorage = {
   removeItem: (k) => mem.delete(k),
 }
 
-const { addPending, findPending, listPending, listHistory, listOutbox, REPORT_DELAY_MS } = await import('./storage.js')
+const { addPending, findPending, listPending, listHistory, listOutbox, lastReport, addHistory, REPORT_GUARD_MS, REPORT_DELAY_MS } = await import('./storage.js')
 const { submitReport, flushOutbox } = await import('./reports.js')
 
 const ok = () => Promise.resolve({ status: 204 })
@@ -62,5 +62,17 @@ describe('submitReport', () => {
     await submitReport({ bikeId: '9', token: null, score: 3, comment: '' }, f)
     expect(f).not.toHaveBeenCalled()
     expect(listHistory()).toHaveLength(1)
+  })
+})
+
+describe('lastReport', () => {
+  const t0 = 1_700_000_000_000
+  it('returns the newest report for that bike only, within the guard window', () => {
+    addHistory({ bike_id: '1', score: 1, comment: '' }, t0)
+    addHistory({ bike_id: '1', score: 5, comment: '' }, t0 + 1000)
+    addHistory({ bike_id: '2', score: 3, comment: '' }, t0 + 2000)
+    expect(lastReport('1', t0 + 5000).score).toBe(5)
+    expect(lastReport('3', t0 + 5000)).toBeUndefined()
+    expect(lastReport('1', t0 + 1000 + REPORT_GUARD_MS)).toBeUndefined()
   })
 })

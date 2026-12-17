@@ -25,10 +25,10 @@
 <svelte:window onclick={onClick} />
 
 <header>
-  {#if bikeId || reportId}
-    <a href={bikeId ? '/' : `/b/${reportId}`} data-link class="back">
+  {#if reportId}
+    <a href={`/b/${reportId}`} data-link class="back">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
-      {bikeId ? t('bike.another') : t('bike.title', { name: '#' + reportId })}
+      {t('bike.title', { name: '#' + reportId })}
     </a>
   {:else}
     <a href="/" data-link class="brand">

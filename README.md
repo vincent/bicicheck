@@ -1,8 +1,8 @@
 # bicing-status
 
 Check a Bicing bike's condition before renting it. No accounts. Scan the bike's QR code
-(or type its number) to see its recent status; about 10 minutes later you get a reminder
-to rate it. Go + SQLite + Svelte, one Docker image.
+(or type its number) to see its recent status; tap *I unlocked it* and about 10 minutes later you get a reminder
+to rate it (just looking? no tap, no reminder). Go + SQLite + Svelte, one Docker image.
 
 ## Run
 

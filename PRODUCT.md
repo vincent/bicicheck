@@ -10,7 +10,7 @@ Barcelona riders about to unlock a shared Bicing bike, standing on the street ne
 
 ## Product Purpose
 
-bicicheck (repo: bicing-status) shows the last riders' verdict on a specific bike before you rent it: scan the QR or type the number, get a clear go / no-go, part-by-part condition and short rider comments. A push or in-app reminder arrives about 10 minutes later to report back. Anonymous by design: no accounts, reports stripped of device and IP, data deleted on a schedule. Success: riders skip broken bikes, riders report without friction, and nobody ever feels tracked.
+bicicheck (repo: bicing-status) shows the last riders' verdict on a specific bike before you rent it: scan the QR or type the number, get a clear go / no-go, part-by-part condition and short rider comments. Once the rider taps "I unlocked it", a push or in-app reminder arrives about 10 minutes later to report back; just checking a bike never triggers one. Anonymous by design: no accounts, reports stripped of device and IP, data deleted on a schedule. Success: riders skip broken bikes, riders report without friction, and nobody ever feels tracked.
 
 ## Brand Personality
 

@@ -109,9 +109,11 @@ form { margin-top: 2rem; }
 .history .note { grid-column: 1 / -1; color: var(--muted); }
 .pending { background: var(--ink); color: var(--cream); border-radius: 16px; padding: .9rem 1.1rem; margin: .5rem 0 0; }
 .pending a { font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.reminder { margin: 1.5rem 0 0; padding: 1rem 1.1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
-.reminder p { margin-bottom: .5rem; }
-.reminder button { min-height: 48px; margin-top: .25rem; }
+.reminder { margin: 1.75rem 0 0; }
+.reminder .hint { margin-top: .6rem; text-align: center; }
+.reminder .note { padding: 1rem 1.1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; }
+.reminder .note p { margin-bottom: .5rem; }
+.reminder .note p:last-child { margin-bottom: 0; }
 .name { margin: 1.75rem 0 0; }
 .name form, form.name { margin-top: 1.75rem; }
 

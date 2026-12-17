@@ -50,6 +50,14 @@ export function listHistory() {
   return read('reports')
 }
 
+// Mirrors the server's one-report-per-bike-per-device window.
+export const REPORT_GUARD_MS = 48 * 60 * 60 * 1000
+
+// The rider's latest report on this bike, if recent enough to still matter.
+export function lastReport(bikeId, now = Date.now()) {
+  return listHistory().findLast((r) => r.bike_id === bikeId && now - r.at < REPORT_GUARD_MS)
+}
+
 export function addHistory({ bike_id, score, comment }, now = Date.now()) {
   write('reports', [...read('reports'), { bike_id, score, comment, at: now }].slice(-200))
 }

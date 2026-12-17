@@ -23,8 +23,9 @@ type subscribeReq struct {
 	DeviceID     string          `json:"device_id"`
 }
 
-// subscribe schedules one reminder for a scan, due ReportDelay after the scan
-// itself (not after the subscription), so it fires when the report can be sent.
+// subscribe schedules one reminder for a scan, due ReportDelay after this call.
+// The client only calls it when the rider says they unlocked the bike, so the
+// delay runs from the unlock, and always lands after the report window opens.
 func (a *API) subscribe(w http.ResponseWriter, r *http.Request) {
 	if a.VAPIDPublicKey == "" {
 		writeErr(w, http.StatusNotFound, "push disabled")
@@ -57,9 +58,11 @@ func (a *API) subscribe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	due := tok.CreatedAt.Add(tm.MinAge)
-	if due.Before(now) {
-		due = now
+	due := now.Add(tm.MinAge)
+	if due.After(tok.CreatedAt.Add(tm.MaxAge)) {
+		// The token would be dead by the time the reminder fires.
+		writeErr(w, http.StatusGone, "scan token no longer usable")
+		return
 	}
 	if _, err := a.Store.AddPushJob(sub, tok.BikeID, req.ScanToken, due); err != nil {
 		log.Printf("subscribe: %v", err)
